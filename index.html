@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Input Job Desk - Mobile</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      padding: 16px;
+      background: #f4f4f9;
+      margin: 0;
+    }
+
+    h2 {
+      font-size: 20px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      font-size: 14px;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    input[type="time"],
+    input[type="text"],
+    button {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      box-sizing: border-box;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      background-color: #2196f3;
+      color: white;
+      border: none;
+      margin-top: 8px;
+    }
+
+    button:hover {
+      background-color: #0b7dda;
+    }
+
+    table {
+      width: 100%;
+      margin-top: 20px;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      border: 1px solid #bbb;
+      padding: 8px;
+      text-align: left;
+    }
+
+    th {
+      background-color: #1976d2;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Input Waktu & Job Desk</h2>
+
+  <div class="form-group">
+    <label>Waktu Mulai:</label>
+    <input type="time" id="waktuMulai">
+  </div>
+
+  <div class="form-group">
+    <label>Waktu Selesai:</label>
+    <input type="time" id="waktuSelesai">
+  </div>
+
+  <div class="form-group">
+    <label>Job Desk:</label>
+    <input type="text" id="jobdesk" placeholder="Contoh: Rapat pagi">
+  </div>
+
+  <button onclick="tambahData()">Tambah</button>
+  <button onclick="downloadExcel()">Download Excel</button>
+
+  <table id="tabelData">
+    <thead>
+      <tr>
+        <th>Waktu</th>
+        <th>Job Desk</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Data akan ditambahkan di sini -->
+    </tbody>
+  </table>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script>
+    const data = [];
+
+    function tambahData() {
+      const mulai = document.getElementById("waktuMulai").value;
+      const selesai = document.getElementById("waktuSelesai").value;
+      const jobdesk = document.getElementById("jobdesk").value;
+
+      if (!mulai || !selesai || !jobdesk) {
+        alert("Semua kolom harus diisi!");
+        return;
+      }
+
+      const waktu = `${mulai} - ${selesai}`;
+      data.push({ waktu, jobdesk });
+      tampilkanData();
+      kosongkanForm();
+    }
+
+    function tampilkanData() {
+      const tbody = document.querySelector("#tabelData tbody");
+      tbody.innerHTML = "";
+
+      data.forEach(item => {
+        const row = tbody.insertRow();
+        row.insertCell(0).innerText = item.waktu;
+        row.insertCell(1).innerText = item.jobdesk;
+      });
+    }
+
+    function kosongkanForm() {
+      document.getElementById("waktuMulai").value = "";
+      document.getElementById("waktuSelesai").value = "";
+      document.getElementById("jobdesk").value = "";
+    }
+
+    function downloadExcel() {
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.json_to_sheet(data);
+      XLSX.utils.book_append_sheet(wb, ws, "Data");
+      XLSX.writeFile(wb, "Data_Job_Desk.xlsx");
+    }
+  </script>
+</body>
+</html>
